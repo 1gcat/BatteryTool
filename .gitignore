@@ -1,0 +1,24 @@
+# Rust / Cargo
+/target/
+**/*.rs.bk
+*.pdb
+
+# cpui-test snapshot diffs
+*.new.png
+*.diff.png
+
+# Build & release staging
+/dist/
+/artifacts/
+
+# Local tooling / editor scratch
+/.codegraph/
+/.superpowers/
+/.worktrees/
+/.vscode/
+/.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+superpowers/

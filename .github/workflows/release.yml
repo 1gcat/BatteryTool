@@ -1,0 +1,160 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version tag (e.g. v2.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  release:
+    name: Build & Publish Windows x64 Release
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Resolve version
+        id: ver
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          $raw = if ($env:EVENT_NAME -eq 'workflow_dispatch') { $env:INPUT_VERSION } else { $env:REF_NAME }
+          $raw = $raw.Trim()
+          if ($raw -notmatch '^v?\d+\.\d+\.\d+([.-][0-9A-Za-z.-]+)?$') {
+            throw "Invalid version '$raw'. Expected format: v2.0.0"
+          }
+          $tag = if ($raw.StartsWith('v')) { $raw } else { "v$raw" }
+          $version = $tag.Substring(1)
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "Resolved release tag=$tag version=$version"
+
+          $cargoToml = Get-Content -Raw Cargo.toml
+          if ($cargoToml -match '(?m)^version\s*=\s*"([^"]+)"') {
+            $pkgVersion = $Matches[1]
+            $expectedBase = ($version -split '-')[0]
+            if ($pkgVersion -ne $version -and $pkgVersion -ne $expectedBase) {
+              throw "Release version '$version' does not match Cargo.toml version '$pkgVersion'."
+            }
+          }
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Run tests
+        run: cargo test --all-targets --locked
+
+      - name: Build Windows x64 release binary
+        run: cargo build --release --locked
+
+      - name: Package release artifacts and SHA-256 checksums
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          $exePath = "target/release/BatteryTool.exe"
+          if (-not (Test-Path $exePath)) {
+            throw "Release binary not found at $exePath"
+          }
+
+          New-Item -ItemType Directory -Force -Path dist, staging | Out-Null
+
+          $singleExe = "dist/BatteryTool-$env:VERSION-win-x64.exe"
+          $portableZip = "dist/BatteryTool-$env:VERSION-win-x64-portable.zip"
+
+          Copy-Item $exePath $singleExe
+          Copy-Item $exePath staging/BatteryTool.exe
+          Copy-Item LICENSE staging/LICENSE
+          Copy-Item README.md staging/README.md
+          Copy-Item README.zh-CN.md staging/README.zh-CN.md
+
+          Compress-Archive -Path staging/* -DestinationPath $portableZip -Force
+
+          $checksumPath = "dist/SHA256SUMS.txt"
+          Get-ChildItem dist -File |
+            Where-Object { $_.Name -ne "SHA256SUMS.txt" } |
+            Sort-Object Name |
+            ForEach-Object {
+              $hash = (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLowerInvariant()
+              "$hash  $($_.Name)"
+            } |
+            Set-Content -Path $checksumPath -Encoding utf8NoBOM
+
+          Get-ChildItem dist | Format-Table Name, Length
+          Get-Content $checksumPath
+
+      - name: Write release notes
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          @"
+          ## Downloads (Windows x64)
+
+          Native Rust + CPUI executable with no runtime dependencies. 32-bit builds are not provided.
+
+          | File | Format | Notes |
+          | --- | --- | --- |
+          | ``BatteryTool-$env:VERSION-win-x64.exe`` | Single executable | Download and run directly; no installer or runtime needed. |
+          | ``BatteryTool-$env:VERSION-win-x64-portable.zip`` | Portable archive | Includes ``BatteryTool.exe``, ``LICENSE``, and documentation. |
+
+          Verify integrity with ``SHA256SUMS.txt`` (SHA-256).
+
+          ---
+
+          ## 下载（Windows x64）
+
+          原生 Rust + CPUI 单文件构建，无需安装 .NET 或其他运行时。不提供 32 位版本。
+
+          | 文件 | 形式 | 说明 |
+          | --- | --- | --- |
+          | ``BatteryTool-$env:VERSION-win-x64.exe`` | 单可执行文件 | 下载即可直接运行，无需安装运行时。 |
+          | ``BatteryTool-$env:VERSION-win-x64-portable.zip`` | 便携压缩包 | 包含 ``BatteryTool.exe``、``LICENSE`` 与说明文档。 |
+
+          文件校验和见 ``SHA256SUMS.txt``（SHA-256）。
+          "@ | Set-Content -Path dist/RELEASE_NOTES.md -Encoding utf8NoBOM
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: BatteryTool ${{ steps.ver.outputs.tag }}
+          body_path: dist/RELEASE_NOTES.md
+          generate_release_notes: true
+          prerelease: ${{ contains(steps.ver.outputs.version, '-') }}
+          fail_on_unmatched_files: true
+          files: |
+            dist/BatteryTool-${{ steps.ver.outputs.version }}-win-x64.exe
+            dist/BatteryTool-${{ steps.ver.outputs.version }}-win-x64-portable.zip
+            dist/SHA256SUMS.txt

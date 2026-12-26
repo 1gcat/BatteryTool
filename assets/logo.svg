@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <!-- Deep obsidian-slate squircle surface -->
+    <linearGradient id="bg-surface" x1="80" y1="24" x2="432" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#172236"/>
+      <stop offset="55%" stop-color="#0E1525"/>
+      <stop offset="100%" stop-color="#080D18"/>
+    </linearGradient>
+
+    <!-- Subtle inner metallic bezel sheen -->
+    <linearGradient id="bezel-rim" x1="256" y1="24" x2="256" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="40%" stop-color="#94A3B8" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.35"/>
+    </linearGradient>
+
+    <!-- Soft ambient radial emerald glow behind twin cells -->
+    <radialGradient id="ambient-glow" cx="256" cy="256" r="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.20"/>
+      <stop offset="60%" stop-color="#0D9488" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#059669" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Terminal cap metallic gradient -->
+    <linearGradient id="cap-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+
+    <!-- Cell housing stroke -->
+    <linearGradient id="cell-stroke" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#94A3B8" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#334155" stop-opacity="0.60"/>
+    </linearGradient>
+
+    <!-- Left cell emerald energy gradient -->
+    <linearGradient id="fill-left" x1="168" y1="164" x2="168" y2="332" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="30%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+
+    <!-- Right cell mint-teal energy gradient -->
+    <linearGradient id="fill-right" x1="344" y1="202" x2="344" y2="332" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5EEAD4"/>
+      <stop offset="35%" stop-color="#14B8A6"/>
+      <stop offset="100%" stop-color="#0F766E"/>
+    </linearGradient>
+
+    <!-- Center bolt highlight -->
+    <linearGradient id="bolt-grad" x1="256" y1="226" x2="256" y2="294" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#A7F3D0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Base Squircle -->
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#bg-surface)"/>
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#ambient-glow)"/>
+  <rect x="26" y="26" width="460" height="460" rx="106" stroke="url(#bezel-rim)" stroke-width="3.5"/>
+
+  <!-- Left Cell: Keyboard -->
+  <g id="cell-keyboard">
+    <!-- Terminal cap -->
+    <rect x="140" y="96" width="56" height="19" rx="8" fill="url(#cap-grad)"/>
+    <!-- Housing well -->
+    <rect x="102" y="124" width="132" height="282" rx="30" fill="#0A101E" stroke="url(#cell-stroke)" stroke-width="5.5"/>
+    <!-- Energy level bar (~82%, strictly above glyph band) -->
+    <rect x="118" y="162" width="100" height="168" rx="16" fill="url(#fill-left)"/>
+    <!-- Subtle inner top edge highlight -->
+    <rect x="132" y="171" width="72" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.34"/>
+
+    <!-- Keyboard Glyph Band -->
+    <rect x="118" y="342" width="100" height="48" rx="13" fill="#152033"/>
+    <!-- 3 keycaps top row -->
+    <rect x="132" y="354" width="18" height="10" rx="3" fill="#E2E8F0"/>
+    <rect x="159" y="354" width="18" height="10" rx="3" fill="#E2E8F0"/>
+    <rect x="186" y="354" width="18" height="10" rx="3" fill="#E2E8F0"/>
+    <!-- Spacebar bottom row -->
+    <rect x="138" y="371" width="60" height="8" rx="4" fill="#94A3B8"/>
+  </g>
+
+  <!-- Right Cell: Mouse -->
+  <g id="cell-mouse">
+    <!-- Terminal cap -->
+    <rect x="316" y="96" width="56" height="19" rx="8" fill="url(#cap-grad)"/>
+    <!-- Housing well -->
+    <rect x="278" y="124" width="132" height="282" rx="30" fill="#0A101E" stroke="url(#cell-stroke)" stroke-width="5.5"/>
+    <!-- Energy level bar (~62%) -->
+    <rect x="294" y="202" width="100" height="128" rx="16" fill="url(#fill-right)"/>
+    <!-- Subtle inner top edge highlight -->
+    <rect x="308" y="211" width="72" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.32"/>
+
+    <!-- Mouse Glyph Band -->
+    <rect x="294" y="342" width="100" height="48" rx="13" fill="#152033"/>
+    <!-- Unmistakable elongated vertical mouse silhouette with subtle split + wheel -->
+    <rect x="332" y="349" width="24" height="34" rx="12" fill="#E2E8F0"/>
+    <line x1="333" y1="364" x2="355" y2="364" stroke="#152033" stroke-width="2.2"/>
+    <rect x="342" y="353.5" width="4" height="8.5" rx="2" fill="#0F172A"/>
+  </g>
+
+  <!-- Center Negative-Space Energy Spark Medallion -->
+  <g id="center-spark">
+    <circle cx="256" cy="256" r="36" fill="#0A101E" stroke="#334155" stroke-width="4.5"/>
+    <path d="M261.5 229L239.5 259H254.5L250.5 283L272.5 253H257.5L261.5 229Z" fill="url(#bolt-grad)"/>
+  </g>
+</svg>
